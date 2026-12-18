@@ -1,0 +1,263 @@
+Items: {
+	NavWand: {
+		DisplayName: Жезл навигации
+		Tooltip: ЛКМ: построить и показать маршрут. ПКМ: построить и выполнить маршрут.
+	}
+
+	MazeWand: {
+		DisplayName: Жезл лабиринта
+		Tooltip: ЛКМ: задать первую точку. ПКМ: задать вторую точку и построить карту маршрутов.
+	}
+
+	RecordWand: {
+		DisplayName: Жезл записи
+		Tooltip: ЛКМ: запись строительства. ПКМ: покадровая запись действий игрока.
+	}
+}
+
+Keybinds: {
+	ToggleMazeNav.DisplayName: Переключить навигацию по лабиринту
+	ToggleRecedingNav.DisplayName: Переключить обратную навигацию
+	ShowHellLine.DisplayName: Показать линию ада
+	PreviewDescent.DisplayName: Предпросмотр спуска и моста
+	TestPlatDown.DisplayName: Проверить спуск через платформы
+	BuildHellBridge.DisplayName: Построить адский мост
+	ShowHouseSite.DisplayName: Показать место для дома
+	TestBridge.DisplayName: Проверить мост
+	TestRoom.DisplayName: Проверить комнату
+	TestReachWork.DisplayName: Проверить достижимость рабочей зоны
+	ShowMinima.DisplayName: Показать локальные минимумы
+	ToggleManual.DisplayName: Переключить ручное управление
+}
+
+Configs: {
+	Config: {
+		DisplayName: TerraBlind
+
+		AiClient: {
+			Label: Клиент ИИ
+			Tooltip: Включайте только на отдельном клиенте ИИ. Отключение останавливает задачи и снимает сетевую привязку.
+		}
+
+		Headers: {
+			// Agent: 内置 Agent
+			// Assist: Assists
+			// Debug: Debug
+			// Nav: Navigation
+			ИИ-агент: ИИ-агент
+			Помощь: Помощь
+			Навигация: Навигация
+			Отладка: Отладка
+			AutonomousCompanion: Автономный напарник
+		}
+
+		AgentEnabled: {
+			Label: Встроенный ИИ-агент
+			Tooltip: Управление агентом через команду /tb без внешнего Python-клиента.
+		}
+
+		AgentUseCodex: {
+			Label: Использовать Codex
+			Tooltip: Запускать локальный Codex с текущей авторизацией и игровыми инструментами.
+		}
+
+		AgentCodexPath: {
+			Label: Путь к Codex
+			Tooltip: Оставьте пустым для автоматического поиска или укажите полный путь к исполняемому файлу.
+		}
+
+		AgentCodexModel: {
+			Label: Модель Codex
+			Tooltip: Имя модели Codex. Не связано с API-моделью, указанной ниже.
+		}
+
+		AgentApiKey: {
+			Label: API-ключ агента
+			Tooltip: Хранится локально в ModConfigs и не передаётся другим игрокам. Для локального Ollama обычно не требуется.
+		}
+
+		AgentBaseUrl: {
+			Label: Адрес API
+			Tooltip: Корневой адрес OpenAI-совместимого API, например http://127.0.0.1:11434/v1.
+		}
+
+		AgentModel: {
+			Label: Модель агента
+			Tooltip: Идентификатор модели, поддерживающей вызов инструментов через Chat Completions.
+		}
+
+		AgentPersona: {
+			Label: Стиль общения
+			Tooltip: Дополнительные пожелания к тону общения. Правила выполнения задач задаются системной инструкцией.
+		}
+
+		FreezeLavaUnderFeet: {
+			// Label: Freeze lava underfoot
+			// Tooltip: Turns the lava surface you are about to land on into a block, spending one from your inventory. Off by default, since it changes your world without being asked.
+		}
+
+		FastMining: {
+			Label: Ускоренная добыча
+			Tooltip: Уменьшает интервал добычи и анимации взмаха киркой локального игрока.
+		}
+
+		AlwaysGillsAndShine: {
+			Label: Постоянные жабры и свечение
+			Tooltip: Поддерживать соответствующие эффекты для локального игрока.
+		}
+
+		ShowOverlay: {
+			Label: Показывать отладочную визуализацию
+			Tooltip: Отображать слои навигации и оценки опасности.
+		}
+
+		ShowPlannerTrails: {
+			Label: Показывать траектории планировщика
+			Tooltip: Отображать траектории A* и исследованные точки.
+		}
+
+		AvoidDanger: {
+			Label: Избегать опасностей
+			Tooltip: Учитывать оценку опасности при выборе следующего шага навигации.
+		}
+
+		FightBack: {
+			Label: Отвечать врагам
+			Tooltip: Разрешить автоматическую атаку обычных врагов.
+		}
+
+		DodgeBoss: {
+			Label: Уклоняться от боссов
+			Tooltip: Разрешить контроллеру уклонения управлять движением во время боя с боссом.
+		}
+
+		ShowJevHud: {
+			Label: Показывать HUD Jev
+			Tooltip: Показывать состояние контроллера Jev в углу экрана.
+		}
+
+		BossKnowledge: {
+			Label: Использовать знания о боссах
+			Tooltip: Передавать Jev сохранённые тактики боссов.
+		}
+
+		BossPlaybook: {
+			Label: Тактики боссов
+			Tooltip: Список тактик для отдельных боссов. Записи заполняются автоматически. Можно изменить описание тактики или отключить её для выбранного босса.
+		}
+
+		TypeSafeKey: {
+			Label: API-ключ TypeSafe
+			Tooltip: Если оставить поле пустым, ключ ищется в переменных окружения и локальном файле ключа.
+		}
+
+		AimAhead: {
+			Label: Упреждение при прицеливании
+			Tooltip: Учитывать движение цели при выборе направления атаки.
+		}
+
+		RandomBrain: {
+			Label: Случайный выбор уклонения
+			Tooltip: Использовать случайный выбор вместо решений Jev для сравнения поведения.
+		}
+
+		AgentLanguage: {
+			Label: Язык общения
+			Tooltip: Язык пояснений и сообщений для игрока.
+		}
+
+		MaxRetries: {
+			Tooltip: Количество повторных попыток при сбое или невалидном JSON от модели.
+			Label: Повторы запросов
+		}
+
+		RequestTimeout: {
+			Tooltip: Максимальное время ожидания ответа от Ollama.
+			Label: Таймаут запроса (сек)
+		}
+
+		OllamaModel: {
+			Tooltip: Имя модели Ollama (по умолчанию qwen2.5:3b).
+			Label: Модель Ollama
+		}
+
+		OllamaEndpoint: {
+			Tooltip: Локальный адрес сервера Ollama (по умолчанию http://127.0.0.1:11434).
+			Label: Адрес Ollama
+		}
+
+		TaskRecoveryEnabled: {
+			Tooltip: Повторяет попытку выполнения задачи после временной ошибки (до 2 раз).
+			Label: Автовосстановление задач
+		}
+
+		TaskQueueEnabled: {
+			Tooltip: Позволяет ставить задачи в приоритетную очередь с паузой и возобновлением.
+			Label: Очередь задач
+		}
+
+		FollowDistance: {
+			Tooltip: Целевое расстояние от напарника до сопровождаемого игрока.
+			Label: Дистанция следования (клетки)
+		}
+
+		AssistPlayerEnabled: {
+			Tooltip: Разрешает защиту игрока от ближайших враждебных NPC.
+			Label: Помощь сопровождаемому игроку
+		}
+
+		FollowPlayerEnabled: {
+			Tooltip: Разрешает команды /ai <id> follow и сопровождение без телепортации.
+			Label: Следование за игроком
+		}
+
+		AllowOtherPlayersControl: {
+			Tooltip: По умолчанию выключено. При выключенном флаге управлять ИИ могут только владелец и TRUSTED.
+			Label: Разрешить управление другим игрокам
+		}
+
+		DecisionIntervalMs: {
+			Tooltip: Минимальный интервал между обращениями к Ollama (по умолчанию 1500 мс).
+			Label: Интервал решений (мс)
+		}
+
+		EnableContinuousDecisionLoop: {
+			Tooltip: Позволяет напарнику периодически принимать решения через локальную Ollama.
+			Label: Непрерывный цикл решений
+		}
+
+		EnableAutonomousAI: {
+			Tooltip: Включает подсистему автономного поведения ИИ-напарника.
+			Label: Автономный ИИ-напарник
+		}
+
+		AutoBossAssist: {
+			Tooltip: При обнаружении живого босса автоматически включает базовый PvE-контроллер. Если он не наносит урон или игрок быстро теряет здоровье, вызывает основную модель ИИ без команды игрока.
+			Label: Автоматически сражаться с боссами
+		}
+
+		EnableFairPlay: {
+			Label: Честная игра (Fair Play)
+			Tooltip: Отключает ускоренное копание, авто-выдачу ресурсов/оружия, длинную руку, постоянные баффы и телепортацию.
+		}
+	}
+
+	BossOverride: {
+		Tooltip: Переопределение тактики для одного босса.
+
+		Boss: {
+			Label: Босс
+			Tooltip: Внутреннее имя босса. Обычно заполняется автоматически; не изменяйте его вручную.
+		}
+
+		Enabled: {
+			Label: Включено
+			Tooltip: Использовать эту тактику для выбранного босса.
+		}
+
+		HowItFights: {
+			Label: Тактика боя
+			Tooltip: Инструкции для ИИ о том, как сражаться с этим боссом.
+		}
+	}
+}

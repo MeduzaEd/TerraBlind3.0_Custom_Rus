@@ -1,0 +1,4 @@
+displayName = TerraBlind Vanilla Forecast Laboratory
+author = Reisenbug
+version = 0.1
+buildIgnore = *.py, *.md, *.csproj, bin/*, obj/*, __pycache__/*

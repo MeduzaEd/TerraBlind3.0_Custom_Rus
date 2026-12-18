@@ -1,0 +1,2683 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "open_item",
+      "description": "Открывает предмет в указанном слоте инвентаря стандартным способом Terraria (например, сумку или ящик). Перед вызовом сверь slot и ожидаемые type/prefix/stack. Проверь, какие предметы фактически получены.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 49
+          },
+          "expected": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "integer"
+              },
+              "prefix": {
+                "type": "integer"
+              },
+              "stack": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "prefix",
+              "stack"
+            ]
+          }
+        },
+        "required": [
+          "slot",
+          "expected"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "hell_run",
+      "description": "Запускает существующий сценарий подготовки и битвы с Стеной плоти. Используй только при прямой просьбе игрока начать этот сценарий; сначала проверь ресурсы, место, NPC и ограничения.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "house_site",
+      "description": "Проверяет, можно ли разместить дом рядом с игроком. Только поиск подходящего места: не перемещает игрока и ничего не строит.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "rooms": {
+            "type": "integer",
+            "enum": [
+              1,
+              4
+            ],
+            "default": 1
+          },
+          "dir": {
+            "type": "integer",
+            "enum": [
+              -1,
+              1
+            ],
+            "default": 1
+          },
+          "from_x": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "from_y": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "range": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300,
+            "default": 100
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "build_house",
+      "description": "Строит дом существующим строителем. Расходует реальные материалы; после завершения отдельно проверь стены, мебель, освещение и пригодность жилья.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "rooms": {
+            "type": "integer",
+            "enum": [
+              1,
+              4
+            ]
+          },
+          "dir": {
+            "type": "integer",
+            "enum": [
+              -1,
+              1
+            ]
+          },
+          "x": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "rooms",
+          "dir",
+          "x",
+          "y"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "terrain_map",
+      "description": "Возвращает изображение локальной карты местности с координатами. Используй для понимания расположения пещер, воды, построек и целей; точные блоки проверяй отдельными инструментами.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 200,
+            "default": 120
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 160,
+            "default": 80
+          },
+          "marks": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8
+                },
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "label",
+                "x",
+                "y"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "action_queue",
+      "description": "Ставит следующее действие в очередь после указанного handle. Следующее действие запустится только после успешного завершения предыдущего и проверки его условий.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "after_handle": {
+            "type": "string"
+          },
+          "task_node": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string",
+            "enum": [
+              "gather",
+              "nav_to",
+              "mine_vein",
+              "chop_wood",
+              "collect_treasure"
+            ]
+          },
+          "args": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "after_handle",
+          "task_node",
+          "tool",
+          "args"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "inventory_trash",
+      "description": "Перемещает всю стопку из указанного слота в ванильный мусорный слот. Это удаляет старое содержимое корзины. Используй только после свежей проверки expected и expected_trash; не трогай избранные и нужные предметы.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 49
+          },
+          "expected": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "integer"
+              },
+              "prefix": {
+                "type": "integer"
+              },
+              "stack": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "prefix",
+              "stack"
+            ]
+          },
+          "expected_trash": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "integer"
+              },
+              "prefix": {
+                "type": "integer"
+              },
+              "stack": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "prefix",
+              "stack"
+            ]
+          }
+        },
+        "required": [
+          "slot",
+          "expected",
+          "expected_trash"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "inventory_review",
+      "description": "Читает содержимое инвентаря и экипировки: слоты, количество, префиксы, защиту избранного и базовые свойства. Только просмотр, ничего не меняет.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "inventory_drop",
+      "description": "Выбрасывает стопку из указанного слота на землю, не уничтожая её. Передавай свежие expected type/prefix/stack. Не выбрасывай нужные материалы, снаряжение и боеприпасы.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 49
+          },
+          "expected": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "integer"
+              },
+              "prefix": {
+                "type": "integer"
+              },
+              "stack": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "prefix",
+              "stack"
+            ]
+          }
+        },
+        "required": [
+          "slot",
+          "expected"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "npc_drop_sources",
+      "description": "Ищет зарегистрированные правила выпадения указанного предмета из NPC. Условия не проверяются в текущем мире; найденное правило не гарантирует, что NPC доступен или предмет выпадет.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "item_type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "item_type"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "game_api",
+      "description": "Возвращает полные определения и параметры игровых инструментов. Только чтение, никаких игровых действий.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "names"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "npc_combat_observe",
+      "description": "Проверяет линию огня и подходящие позиции для указанного обычного врага. Не атакует и не перемещает игрока.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "npc": {
+            "type": "integer"
+          },
+          "npc_type": {
+            "type": "integer"
+          },
+          "stance_cells": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ]
+            }
+          }
+        },
+        "required": [
+          "npc",
+          "npc_type"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "opportunity_reconsider",
+      "description": "Повторно рассматривает ранее обработанную возможность после изменения задачи или местности. Требует исходный kind/key и причину; старые наблюдения не считаются текущим фактом.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "nearby_tile",
+              "nearby_chest",
+              "nearby_drop"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "reason"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "opportunity_assess",
+      "description": "Оценивает геометрию пути и близкие опасности вокруг указанной клетки. Возвращает блоки, ловушки, жидкости и обходы; наличие воды само по себе не означает опасность.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "destination": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer"
+              },
+              "y": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "nearby_drops",
+      "description": "Возвращает реально существующие предметы, выпавшие рядом, с координатами, количеством и оценкой возможности подобрать. Не подбирает их.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "radius": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "script_events",
+      "description": "Читает события, зарегистрированные через watch внутри run_script. Может вернуть приостановленное действие и актуальное наблюдение после остановки.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "wait_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "jev_judge",
+      "description": "Запрашивает оценку Jev по заданным фактам и вариантам. Это только оценка; инструмент сам не должен запускать контроллер и не выполняет игровые действия.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "object"
+          },
+          "questions": {
+            "type": "object"
+          },
+          "channel": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "context": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "interval_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 30000
+          },
+          "max_age_ms": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 30000
+          }
+        },
+        "required": [
+          "state",
+          "questions"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "script_program",
+      "description": "Хранит и читает повторно используемые JavaScript-навыки. Сначала изучи исходный код и ревизию; сохранение навыка не доказывает, что он успешно проверен в игре.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "list",
+              "get",
+              "save",
+              "patch"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "old_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "new_text": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "control",
+      "description": "Проверяет и управляет передачей игровых каналов ввода. Claim приостанавливает текущую задачу; deny запрещает указанные действия; release снимает захват. Соблюдай разрешения игрока.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "status",
+              "claim",
+              "deny",
+              "release"
+            ]
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "movement",
+                "item_use"
+              ]
+            }
+          },
+          "behaviors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "navigation",
+                "attack",
+                "dodge",
+                "survival",
+                "mining",
+                "placement",
+                "workflow",
+                "direct"
+              ]
+            }
+          },
+          "region": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "action",
+              "task",
+              "persistent"
+            ]
+          },
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "inspect_terrain",
+      "description": "Читает точную сетку блоков вокруг игрока, занятое пространство, препятствия, жидкости и свойства клеток. Только наблюдение.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "radius": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 12
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "task_plan_patch",
+      "description": "Безопасно исправляет выбранные условия или скрипты существующего плана, сохраняя прогресс. Требует свежую revision и обоснование изменений.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "expected_revision": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "string"
+                },
+                "condition": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "expected_type": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "type": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "step",
+                "condition",
+                "expected_type",
+                "type"
+              ]
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "script": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16000
+                },
+                "depends_on": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "add_nodes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "conditions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "permanent_health",
+                          "item",
+                          "equipped",
+                          "npc_kills",
+                          "npc_alive",
+                          "position",
+                          "chests_looted"
+                        ]
+                      },
+                      "type": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "x": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "y": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "radius": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60,
+                        "default": 2
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "count"
+                    ]
+                  }
+                },
+                "depends_on": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "script": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16000
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "conditions"
+              ]
+            }
+          }
+        },
+        "required": [
+          "expected_revision",
+          "reason"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "watch",
+      "description": "Настраивает наблюдение за событиями во время задачи. Подписка сама по себе не означает, что предмет подобран или событие обработано.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "nearby_chest",
+                "action_finished",
+                "target_acquired",
+                "low_health",
+                "suffocating",
+                "player_died",
+                "boss_appeared",
+                "inventory_full",
+                "nearby_tile",
+                "nearby_drop",
+                "nearby_npc_killed"
+              ]
+            }
+          },
+          "radius": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "health_below": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "tile_types": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          },
+          "passive_events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "nearby_chest",
+                "nearby_tile",
+                "nearby_drop",
+                "target_acquired",
+                "low_health"
+              ]
+            }
+          },
+          "background_events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "nearby_chest",
+                "nearby_tile",
+                "nearby_drop",
+                "target_acquired"
+              ]
+            },
+            "description": "Параметр «background_events». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "events"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "decision_point",
+      "description": "Приостанавливает текущий фрагмент скрипта и передаёт решение модели вместе с доказательствами. Незавершённые шаги требуют последующей проверки.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "continue_action": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "equipment_list",
+      "description": "Показывает функциональные слоты брони и аксессуаров, их блокировку и содержимое. Не показывает все косметические и модовые расширения.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "equip_item",
+      "description": "Меняет местами предмет в инвентаре и предмет в функциональном слоте экипировки. Требует свежие ожидаемые значения обоих слотов; проверь итог.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "inventory_slot": {
+            "type": "integer"
+          },
+          "equipment_slot": {
+            "type": "integer"
+          },
+          "expected_inventory": {
+            "type": "object"
+          },
+          "expected_equipment": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "inventory_slot",
+          "equipment_slot",
+          "expected_inventory",
+          "expected_equipment"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "npc_dialogue_status",
+      "description": "Читает текущее окно разговора с NPC, текст и реально доступные кнопки. Никаких действий не выполняет.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "npc_chat",
+      "description": "Открывает диалог с указанным NPC или нажимает одну из реально отображаемых кнопок. Не навигирует к NPC и не обходит игровые условия.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "open",
+              "choose",
+              "close"
+            ]
+          },
+          "npc": {
+            "type": "integer"
+          },
+          "npc_type": {
+            "type": "integer"
+          },
+          "button": {
+            "type": "integer"
+          },
+          "expected_text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "boss_status",
+      "description": "Читает состояние существующего контроллера боя с боссами: активные боссы, разрешения и режимы управления. Не включает контроллер.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "action_start",
+      "description": "Запускает поддерживаемое длительное действие в фоне и возвращает handle. При конфликте сначала проверь и освободи активный ввод.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "enum": [
+              "gather",
+              "nav_to",
+              "fight",
+              "mine_vein",
+              "chop_wood",
+              "collect_treasure"
+            ]
+          },
+          "args": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "tool",
+          "args"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "action_query",
+      "description": "Читает статус фонового действия, его параметры, результат и последнее наблюдение. Само чтение не меняет действие.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "wait_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "handle"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "action_control",
+      "description": "Приостанавливает, отменяет или возобновляет фоновое действие по handle. Перед возобновлением проверь текущую обстановку.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string",
+            "enum": [
+              "pause",
+              "cancel",
+              "resume"
+            ]
+          },
+          "args": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "handle",
+          "command"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "run_script",
+      "description": "Выполняет синхронный JavaScript-фрагмент, который вызывает игровые инструменты через tool(name,args). Для каждого независимого эффекта используй step и проверяй результат. say только выводит сообщение в чат и не управляет персонажем.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "seconds": {
+            "type": "integer",
+            "description": "Параметр «seconds». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "task_node": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "script_progress",
+      "description": "Читает сохранённый прогресс workflow и проверяет неопределённые шаги. Retry разрешён только после подтверждения, что эффект не произошёл.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "workflow": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "get",
+              "retry",
+              "complete"
+            ]
+          },
+          "step": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "value": {}
+        },
+        "required": [
+          "workflow"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "script_report",
+      "description": "Читает подробный отчёт и трассировку ранее выполненного run_script по report_id. Не запускает действия повторно.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "gather",
+      "description": "Собирает заданные предметы из указанных источников до целевого количества в инвентаре. Проверяй actual, inventory_delta и remaining; найденный источник не равен полученному предмету.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_type": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                },
+                "tile_names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "npc_types": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "tile_frame_x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Параметр «tile_frame_x». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+                },
+                "tile_frame_y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767,
+                  "description": "Параметр «tile_frame_y». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+                }
+              },
+              "required": [
+                "item_type",
+                "count"
+              ]
+            }
+          },
+          "seconds": {
+            "type": "integer"
+          },
+          "source_area": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          }
+        },
+        "required": [
+          "targets"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "gather_observe",
+      "description": "Только проверяет источники сбора и фактические количества в инвентаре. Не перемещает игрока и не начинает сбор.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_type": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                },
+                "tile_names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "npc_types": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "tile_frame_x": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767
+                },
+                "tile_frame_y": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32767
+                }
+              },
+              "required": [
+                "item_type",
+                "count"
+              ]
+            }
+          },
+          "source_area": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          }
+        },
+        "required": [
+          "targets"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "npc_find",
+      "description": "Ищет сейчас существующих активных NPC, при необходимости фильтруя по типу. Пустой список не доказывает отсутствие источника добычи.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "collect_treasure",
+      "description": "Подходит к указанному сундуку, открывает его и забирает содержимое. Проверяй got/lost и реальный инвентарь; достижение сундука не равно добыче.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "game_catalog",
+      "description": "Ищет ID и внутренние названия ванильных предметов, NPC и блоков. Всегда указывай kind; не смешивай разные пространства ID.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "item",
+              "npc",
+              "tile"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "task_plan",
+      "description": "Создаёт план задачи с зависимостями, скриптами узлов и проверяемыми условиями. Не отмечай условия выполненными без подтверждения игровыми данными.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "replace": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "conditions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "permanent_health",
+                          "item",
+                          "equipped",
+                          "npc_kills",
+                          "npc_alive",
+                          "position",
+                          "chests_looted"
+                        ]
+                      },
+                      "type": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "x": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "y": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "radius": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60,
+                        "default": 2
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "count"
+                    ]
+                  }
+                },
+                "depends_on": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "script": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16000
+                }
+              },
+              "required": [
+                "id",
+                "description",
+                "conditions"
+              ]
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "dag",
+              "sequential"
+            ]
+          }
+        },
+        "required": [
+          "goal",
+          "steps"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "task_step",
+      "description": "Проверяет, блокирует или обновляет текущий шаг плана. Verify использует реальные игровые условия; нельзя самостоятельно объявлять успех.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "block"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "combat_reposition",
+      "description": "Выполняет конкретное перемещение для восстановления позиции/линии огня в рамках уже активного боя. Требует реальную проверенную точку; не запускай ради обычной навигации.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "integer"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "session",
+          "x",
+          "y"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "inventory_swap",
+      "description": "Меняет местами два слота инвентаря/панели быстрого доступа. Требует свежие expected значения и проверку после обмена.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "integer"
+          },
+          "dst": {
+            "type": "integer"
+          },
+          "expected_src": {
+            "type": "object"
+          },
+          "expected_dst": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "src",
+          "dst",
+          "expected_src",
+          "expected_dst"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "combat_start",
+      "description": "Запускает длительный PvP-контроллер Jev. Вызывай только по прямой просьбе игрока начать PvP; после запуска не опрашивай бесконечно.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "player_id": {
+            "type": "integer"
+          },
+          "until_stopped": {
+            "type": "boolean"
+          },
+          "seconds": {
+            "type": "number"
+          },
+          "max_dist": {
+            "type": "integer"
+          },
+          "strategy": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "object"
+          },
+          "constraints": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "player_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "combat_update",
+      "description": "Изменяет правила уже активной PvP-сессии. Требует текущую revision и не создаёт новую сессию.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "integer"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "instructions": {
+            "type": "object"
+          },
+          "constraints": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "session",
+          "expected_revision"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "combat_stop",
+      "description": "Останавливает указанную PvP-сессию и освобождает управление.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_state",
+      "description": "Возвращает снимок состояния мира и игрока: здоровье, позицию, инвентарь, экипировку, окружение и других игроков. Только чтение.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "Параметр «fields». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "include_tiles": {
+            "type": "boolean",
+            "description": "Параметр «include_tiles». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "include_watch_history": {
+            "type": "boolean",
+            "description": "Параметр «include_watch_history». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "wiki_search",
+      "description": "Ищет страницы Terraria Wiki. Используй точные названия модов и предметов; результат поиска — подсказка, а не подтверждение характеристик.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Параметр «query». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "wiki_page",
+      "description": "Читает указанную страницу Terraria Wiki. Проверяй, что она относится к нужному предмету и версии мода; отделяй источник от фактов текущей игры.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Параметр «title». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "title"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "item_knowledge",
+      "description": "Работает с долговременной локальной базой знаний предметов модов: inspect получает факты из текущей игры, lookup читает сохранённую запись, learn сохраняет подтверждённые данные и эвристические веса.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "inspect",
+              "lookup",
+              "learn"
+            ],
+            "description": "Режим базы знаний"
+          },
+          "mod": {
+            "type": "string",
+            "description": "Точное имя мода, например CalamityMod"
+          },
+          "name": {
+            "type": "string",
+            "description": "Точное внутреннее имя предмета в моде"
+          },
+          "slot": {
+            "type": "integer",
+            "description": "Слот инвентаря, 0-based; для inspect"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Краткая проверенная механика и роль предмета, до 6000 символов"
+          },
+          "source": {
+            "type": "string",
+            "description": "Точный заголовок Wiki страницы или URL, использованный для заметок"
+          },
+          "confidence": {
+            "type": "number",
+            "description": "Уверенность 0..1"
+          },
+          "weights": {
+            "type": "object",
+            "properties": {
+              "boss_combat": {
+                "type": "number"
+              },
+              "exploration": {
+                "type": "number"
+              },
+              "survivability": {
+                "type": "number"
+              },
+              "utility": {
+                "type": "number"
+              }
+            }
+          },
+          "slot_group": {
+            "type": "string",
+            "enum": [
+              "inventory",
+              "armor",
+              "dye",
+              "misc_equips"
+            ],
+            "description": "Группа слотов при inspect; default inventory"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "item_info",
+      "description": "Читает подробные свойства предмета в инвентаре, включая tooltip, тип урона, скорость, использование, размещение и лечение. Не доказывает поддержку всех особых эффектов модов.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "description": "Параметр «slot». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "name": {
+            "type": "string",
+            "description": "Параметр «name». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_biome",
+      "description": "Ищет направление и примерное положение указанного биома. Сам по себе результат не означает, что игрок уже достиг биома.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Параметр «name». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_descent",
+      "description": "Ищет доступный основной вход/спуск для заданного биома по рассчитанной стоимости пути. Только поиск маршрута.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Параметр «name». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "descent_route",
+      "description": "Возвращает участок рассчитанного основного маршрута спуска. Используй вместе с фактической позицией и проверкой препятствий.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Параметр «name». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Параметр «offset». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 512,
+            "description": "Параметр «limit». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "treasure_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Параметр «treasure_offset». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "treasure_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32,
+            "description": "Параметр «treasure_limit». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "dig_max": {
+            "type": "integer",
+            "description": "Параметр «dig_max». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "walk_max": {
+            "type": "integer",
+            "description": "Параметр «walk_max». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "dig_max2": {
+            "type": "integer",
+            "description": "Параметр «dig_max2». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "walk_max2": {
+            "type": "integer",
+            "description": "Параметр «walk_max2». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "tile_names",
+      "description": "Ищет точные внутренние названия блоков по ключевому слову. Используй результат перед find_tiles, если имя неизвестно.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Параметр «q». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "find_tiles",
+      "description": "Ищет на карте клетки с блоками указанного типа и сортирует по расстоянию. Пустой результат относится только к заданному диапазону и фильтрам.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "source_area": {
+            "type": "object",
+            "description": "Параметр «source_area». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api.",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          },
+          "frame_x": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32767,
+            "description": "Параметр «frame_x». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "frame_y": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32767,
+            "description": "Параметр «frame_y». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "emits_light": {
+            "type": "boolean",
+            "description": "Параметр «emits_light». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "name": {
+            "type": "string",
+            "description": "Параметр «name». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "n": {
+            "type": "integer",
+            "description": "Параметр «n». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "max_dist": {
+            "type": "integer",
+            "description": "Параметр «max_dist». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "nav_to",
+      "description": "Перемещает персонажа к мировой координате с указанной семантикой travel/mine/interact/stand. Проверяй статус и фактическое положение.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "accepted_traps": {
+            "type": "array",
+            "description": "Параметр «accepted_traps». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                },
+                "type": {
+                  "type": "integer"
+                },
+                "frame_x": {
+                  "type": "integer"
+                },
+                "frame_y": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "type",
+                "frame_x",
+                "frame_y"
+              ]
+            }
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "travel",
+              "mine",
+              "interact",
+              "stand"
+            ],
+            "default": "travel",
+            "description": "Параметр «mode». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "chop_wood",
+      "description": "Находит обычные деревья, подходит, рубит и подбирает выпавшую древесину. Успех проверяется приростом инвентаря, а не падением дерева.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999,
+            "description": "Параметр «count». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "constraints": {
+            "type": "string",
+            "description": "Параметр «constraints». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "count"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mine_vein",
+      "description": "Собирает руду до целевого количества в инвентаре. Учитывает фактический запас и может подойти к залежи; проверяй remaining.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Параметр «name». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "item_type": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Параметр «item_type». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999,
+            "description": "Параметр «count». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "name",
+          "count"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mine",
+      "description": "Прокладывает проход в заданном направлении или добывает указанный блок подходящим инструментом. Проверяй удаление блока и отдельное получение предмета.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "dir": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "up",
+              "down"
+            ]
+          },
+          "target_x": {
+            "type": "integer"
+          },
+          "target_y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dir",
+          "target_x",
+          "target_y"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "use_item",
+      "description": "Использует предмет из указанного слота по заданным координатам. Не применяй для обычного размещения блоков/мебели — для этого предназначен place_at.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Параметр «x». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Параметр «y». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "slot": {
+            "type": "integer",
+            "description": "Параметр «slot». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "duration_ticks": {
+            "type": "integer",
+            "description": "Параметр «duration_ticks». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "slot"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "place_at",
+      "description": "Размещает блок, платформу, мебель, верёвку или другой размещаемый предмет в указанной клетке. Проверяй, что объект действительно поставлен.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string",
+            "description": "Параметр «item». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Параметр «x». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Параметр «y». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "n": {
+            "type": "integer",
+            "description": "Параметр «n». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "step_x": {
+            "type": "integer",
+            "description": "Параметр «step_x». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "step_y": {
+            "type": "integer",
+            "description": "Параметр «step_y». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "item"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "interact",
+      "description": "Взаимодействует с блоком по координатам, например открывает сундук или дверь. Требуется дистанция взаимодействия; проверь эффект после нажатия.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Параметр «x». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Параметр «y». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "fight",
+      "description": "Атакует обычных NPC в рамках разрешённого режима. Не включает автоматически бой с боссом и не заменяет Jev Boss controller.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "max_dist": {
+            "type": "integer",
+            "description": "Параметр «max_dist». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "npc_types": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "movement": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "left",
+              "right"
+            ],
+            "description": "Параметр «movement». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "seconds": {
+            "type": "number",
+            "description": "Параметр «seconds». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "duel_player",
+      "description": "Совместимый вход для длительного PvP-контроллера Jev. Используй только при прямой просьбе игрока начать PvP; предпочтительнее combat_start.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "player_id": {
+            "type": "integer",
+            "description": "Параметр «player_id». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "slot": {
+            "type": "integer",
+            "description": "Параметр «slot». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "seconds": {
+            "type": "number",
+            "description": "Параметр «seconds». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "until_stopped": {
+            "type": "boolean",
+            "description": "Параметр «until_stopped». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "max_dist": {
+            "type": "integer",
+            "description": "Параметр «max_dist». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "strategy": {
+            "type": "string",
+            "description": "Параметр «strategy». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "player_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "fight_player",
+      "description": "Атакует указанного игрока без перемещения. Вызывай только по явной просьбе игрока атаковать этого игрока.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "player_id": {
+            "type": "integer",
+            "description": "Параметр «player_id». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "seconds": {
+            "type": "number",
+            "description": "Параметр «seconds». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "max_dist": {
+            "type": "integer",
+            "description": "Параметр «max_dist». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "player_id"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "loot_all",
+      "description": "Забирает все предметы из уже открытого сундука. Сначала открой сундук и затем проверь изменения инвентаря.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "craft",
+      "description": "Пытается создать указанный предмет на доступной станции. При неудаче изучи причины, материалы и список доступных рецептов.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Параметр «name». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Параметр «amount». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "track",
+      "description": "Создаёт учёт целевого количества предметов по фактическим данным инвентаря. Не прибавляй вручную значения из старых сообщений.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "object",
+            "description": "Параметр «items». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "recipe",
+      "description": "Читает рецепт и доступность изготовления в текущем мире. Если can_craft_now=true, можно сразу вызвать craft.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Параметр «name». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "act",
+      "description": "Низкоуровневая последовательность игровых вводов: клавиши, курсор и использование предмета. Координаты задаются относительно клетки под игроком; используй только для действий, которым нет специализированного инструмента.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "description": "Параметр «steps». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "keys": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Параметр «keys». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+                },
+                "rel": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Параметр «rel». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+                },
+                "at": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "description": "Параметр «at». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+                },
+                "slot": {
+                  "type": "integer",
+                  "description": "Параметр «slot». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+                },
+                "use": {
+                  "type": "boolean",
+                  "description": "Параметр «use». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+                },
+                "until": {
+                  "type": "object",
+                  "description": "Параметр «until». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+                },
+                "invariant": {
+                  "type": "object",
+                  "description": "Параметр «invariant». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+                }
+              },
+              "required": [
+                "until"
+              ]
+            }
+          },
+          "timeout_frames": {
+            "type": "integer",
+            "description": "Параметр «timeout_frames». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "observe": {
+            "type": "boolean",
+            "description": "Параметр «observe». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "steps"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "ask",
+      "description": "Задаёт игроку один конкретный вопрос и ожидает ответ через /tb. Не используй для мелких решений, которые можно проверить самостоятельно.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "Параметр «question». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "say",
+      "description": "Показывает игроку короткое текстовое сообщение в чате. Не нажимает клавиши, не перемещает персонажа и не вызывает игровые действия.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "set_combat",
+      "description": "Настраивает разрешения боя и контроллер Jev. boss_control=true включает управление боем с PvE-боссом. Разрешено по прямой просьбе игрока либо при активном системном разрешении autonomous_boss_assist.active=true от хоста. Системное разрешение действует только для текущего обнаруженного босса и никогда не открывает PvP.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "boss_control": {
+            "type": "boolean"
+          },
+          "movement_reserve_scale": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1,
+            "description": "Параметр «movement_reserve_scale». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          },
+          "auto_dodge": {
+            "type": "boolean"
+          },
+          "auto_attack": {
+            "type": "boolean"
+          },
+          "weapon_type": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Параметр «weapon_type». Используй значение в единицах и формате, указанных схемой API; при сомнении проверь полное описание через game_api."
+          }
+        }
+      }
+    }
+  }
+]

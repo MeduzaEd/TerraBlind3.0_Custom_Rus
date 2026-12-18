@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(TmlTargetsPath)" />
+  <PropertyGroup>
+    <AssemblyName>Forecast</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Perception/VanillaFrame.cs" />
+    <Compile Include="../../Perception/VanillaPrediction.cs" />
+    <Compile Include="../../Perception/VanillaLocalPlanner.cs" />
+    <Compile Include="../../Perception/VanillaTerrainPlan.cs" />
+    <Compile Include="../../Core/LavaSafety.cs" />
+    <Compile Include="../../Perception/VanillaAsyncMovement.cs" />
+    <Compile Include="../../Perception/VanillaContactRegion.cs" />
+    <Compile Include="../../Perception/VanillaForecastHeadless.cs" />
+    <Compile Include="Engine.cs.txt" />
+    <Compile Include="Client.cs.txt" />
+  </ItemGroup>
+</Project>

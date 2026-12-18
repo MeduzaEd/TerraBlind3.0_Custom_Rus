@@ -1,0 +1,239 @@
+using System.Net.Http;
+using System.Text;
+using Terraria;
+
+namespace TerraBlind
+{
+	// 真正问 Jev 的 brain。【后台发请求,主线程拿上一次的结果】-- 形状照 TrapEscape,
+	// 游戏主线程等 70ms 就是掉帧
+	public class JevCombat : ICombatBrain
+	{
+		public const string Url = "https://api.typesafe.ai/v1/systemone";
+		public const string Model = "jev-latest";
+		// key 放在家目录,不进仓库也不进настройках мода
+		public static string KeyPath => System.IO.Path.Combine(
+			System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile), ".typesafe_key");
+
+		static readonly HttpClient _http = new() { Timeout = System.TimeSpan.FromSeconds(5) };
+		static readonly CombatBaseline _fallback = new();
+		static string _key;
+		static volatile bool _busy;
+		static volatile string _pending;     // 后台写完整一份才赋值,读到非 null 就是完整的
+		static CombatCall _last;
+		static bool _haveLast;
+		static int _sent, _failed;
+
+		public static string Stats => $"запросов: {_sent}, ошибок: {_failed}, {(HasKey ? "ключ загружен" : "ключ отсутствует")}";
+		public static bool HasKey => Key() != null;
+
+		// 仓库根目录的 .env。【它进了 .gitignore 和 buildIgnore】,两边都要有否则会跟着发布
+		public static string EnvPath => System.IO.Path.Combine(ModSourceDir, ".env");
+
+		// Main.SavePath 就是 tModLoader 目录,LogRoot 也用它。别自己拼家目录
+		static string ModSourceDir => System.IO.Path.Combine(Main.SavePath, "ModSources", "TerraBlind");
+
+		// 配置 > .env > 环境变量 > 家目录文件。【配置不进缓存】:游戏里随时能改,缓存了就要重开才生效
+		public static string Key()
+		{
+			string cfg = Config.I?.TypeSafeKey?.Trim();
+			if (!string.IsNullOrEmpty(cfg)) { Migrate(cfg); Warn(cfg, "настройках мода"); return cfg; }
+			if (_key != null) return _key.Length == 0 ? null : _key;
+			_key = FromEnvFile() ?? "";
+			string from = _key.Length > 0 ? EnvPath : null;
+			if (_key.Length == 0)
+			{
+				_key = System.Environment.GetEnvironmentVariable("TYPESAFE_API_KEY")?.Trim() ?? "";
+				if (_key.Length > 0) from = "TYPESAFE_API_KEY";
+			}
+			if (_key.Length == 0)
+			{
+				try { _key = System.IO.File.Exists(KeyPath) ? System.IO.File.ReadAllText(KeyPath).Trim() : ""; }
+				catch { _key = ""; }
+				if (_key.Length == 0)
+					DiagLog.Write($"[jev] API-ключ не найден. Укажи его в настройках мода, в файле {EnvPath} или через переменную TYPESAFE_API_KEY.");
+				else from = KeyPath;
+			}
+			if (from != null) Warn(_key, from);
+			return _key.Length == 0 ? null : _key;
+		}
+
+		// 只认 TYPESAFE_API_KEY 一行,# 开头是注释。引号可有可无
+		static string FromEnvFile()
+		{
+			try
+			{
+				if (!System.IO.File.Exists(EnvPath)) return null;
+				foreach (string raw in System.IO.File.ReadAllLines(EnvPath))
+				{
+					string line = raw.Trim();
+					if (line.Length == 0 || line[0] == '#') continue;
+					int eq = line.IndexOf('=');
+					if (eq < 0 || line.Substring(0, eq).Trim() != "TYPESAFE_API_KEY") continue;
+					return line.Substring(eq + 1).Trim().Trim('"', '\'');
+				}
+			}
+			catch (System.Exception e) { DiagLog.Write($"[jev] ошибка чтения .env {e.GetType().Name} {e.Message}"); }
+			return null;
+		}
+
+		// 配置里填了就落到 .env。【字段不自己清空】:ModConfig 的存盘归 tModLoader 管,
+		// 从游戏里写它不可靠。清空要人去设置界面做,tooltip 里说了
+		static bool _migrated;
+		static void Migrate(string key)
+		{
+			if (_migrated) return;
+			_migrated = true;
+			if (key == FromEnvFile()) return;
+			try
+			{
+				System.IO.File.WriteAllText(EnvPath, "TYPESAFE_API_KEY=" + key + "\n");
+				DiagLog.Write($"[jev] API-ключ сохранён в {EnvPath}. Очисти соответствующее поле в настройках мода, чтобы ключ не хранился в ModConfigs.");
+			}
+			catch (System.Exception e) { DiagLog.Write($"[jev] ошибка записи .env {e.GetType().Name} {e.Message}"); }
+		}
+
+		// build.txt 里 includeSource=true,.tmod 会连源码一起发出去。【写死在代码里的 key 会跟着发布】
+		static bool _warned;
+		static void Warn(string key, string from)
+		{
+			if (_warned) return;
+			_warned = true;
+			DiagLog.Write($"[jev] источник ключа: {from}, длина: {key.Length}");
+			foreach (var f in typeof(JevCombat).GetFields(System.Reflection.BindingFlags.Static
+				| System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public))
+			{
+				if (f.FieldType != typeof(string) || !f.IsLiteral) continue;
+				string v = f.GetRawConstantValue() as string;
+				if (v != null && v.Length > 20 && (v.StartsWith("apikey") || v == key))
+					DiagLog.Write($"[jev] предупреждение: константа {f.Name} похожа на API-ключ. При includeSource=true она попадёт в публикуемый исходный код");
+			}
+		}
+
+		// 问题措辞固定不变,写死在这儿好让人审。criteria 的 key 和 CombatAct 一一对应
+		static string Body(string state)
+			=> "{\"model\":\"" + Model + "\",\"state\":" + Quote(state) + ",\"questions\":{"
+			 + "\"act\":{\"type\":\"choice\",\"instructions\":"
+			 + "\"Автоматический игрок в Terraria перемещается и заметил рядом врага. У него оружие Starfury с атакой по большой области, способной поражать цели за блоками."
+			 + "Выбери наиболее подходящее действие по уровню угрозы врага и текущему здоровью игрока.\",\"criteria\":{"
+			 + "\"Fight\":\"Атаковать. Враг находится в доступной зоне, его можно победить или без ответной атаки игрок продолжит получать урон.\","
+			 + "\"Ignore\":\"Игнорировать и продолжить путь. Враг слишком далеко или не представляет существенной угрозы.\","
+			 + "\"Flee\":\"Отступить. Здоровья мало или группа врагов слишком опасна.\","
+			 + "\"WallOff\":\"Закрыться блоками, чтобы укрыться от врагов.\","
+			 + "\"Heal\":\"Сначала восстановить здоровье.\"}},"
+			 + "\"interrupt_placement\":{\"type\":\"noul\",\"instructions\":"
+			 + "\"Достаточно ли велика угроза, чтобы прервать текущую установку блоков? Прерывание оставит постройку незавершённой.\"}"
+			 + "}}";
+
+		static string Quote(string s)
+		{
+			var sb = new StringBuilder("\"");
+			foreach (char c in s)
+			{
+				if (c == '"' || c == '\\') sb.Append('\\').Append(c);
+				else if (c == '\n' || c == '\r') sb.Append(' ');
+				else sb.Append(c);
+			}
+			return sb.Append('"').ToString();
+		}
+
+		public CombatCall Decide(Player p, int tcx, int tcy, int dist, bool workBusy)
+		{
+			var done = _pending;
+			if (done != null) { _pending = null; Parse(done); }
+			string key = Key();
+			if (key != null && !_busy) Fire(key, Facts(p, tcx, tcy, dist, workBusy));
+			// 结果还没回来就先用 baseline,绝不阻塞主线程
+			return _haveLast ? _last : _fallback.Decide(p, tcx, tcy, dist, workBusy);
+		}
+
+		static string Facts(Player p, int tcx, int tcy, int dist, bool workBusy)
+			=> "{\"hp\":" + p.statLife + ",\"hp_max\":" + p.statLifeMax
+			 + ",\"hp_percent\":" + (p.statLife * 100 / System.Math.Max(1, p.statLifeMax))
+			 + ",\"player_cell\":[" + (int)(p.Center.X / 16f) + "," + (int)(p.Center.Y / 16f) + "]"
+			 + ",\"placing_now\":" + (workBusy ? "true" : "false")
+			 + ",\"weapon\":\"Star Wrath, hits the whole screen, ignores walls\""
+			 + ",\"enemies\":" + ThreatScan.Json(p, (int)(p.Center.X / 16f), (int)(p.Center.Y / 16f))
+			 + "}";
+
+		static void Fire(string key, string state)
+		{
+			_busy = true;
+			_sent++;
+			var sw = System.Diagnostics.Stopwatch.StartNew();
+			System.Threading.Tasks.Task.Run(async () =>
+			{
+				try
+				{
+					using var req = new HttpRequestMessage(HttpMethod.Post, Url);
+					req.Headers.Add("Authorization", "Bearer " + key);
+					req.Content = new StringContent(Body(state), Encoding.UTF8, "application/json");
+					var res = await _http.SendAsync(req);
+					string txt = await res.Content.ReadAsStringAsync();
+					if (!res.IsSuccessStatusCode)
+					{
+						_failed++;
+						DiagLog.Write($"[jev] HTTP {(int)res.StatusCode} {txt.Substring(0, System.Math.Min(200, txt.Length))}");
+					}
+					else _pending = sw.ElapsedMilliseconds + "" + txt;
+				}
+				catch (System.Exception e) { _failed++; DiagLog.Write($"[jev] Ошибка запроса: {e.GetType().Name}: {e.Message}"); }
+				finally { _busy = false; }
+			});
+		}
+
+		// 手写取值:mod 里没有 JSON 库,而要读的就三个字段
+		static string Field(string s, string name)
+		{
+			int i = s.IndexOf("\"" + name + "\"", System.StringComparison.Ordinal);
+			if (i < 0) return null;
+			i = s.IndexOf(':', i);
+			if (i < 0) return null;
+			i++;
+			while (i < s.Length && (s[i] == ' ' || s[i] == '"')) i++;
+			int j = i;
+			while (j < s.Length && s[j] != '"' && s[j] != ',' && s[j] != '}') j++;
+			return s.Substring(i, j - i).Trim();
+		}
+
+		static void Parse(string packed)
+		{
+			int cut = packed.IndexOf('');
+			int ms = 0;
+			string txt = packed;
+			if (cut > 0) { int.TryParse(packed.Substring(0, cut), out ms); txt = packed.Substring(cut + 1); }
+
+			string act = Field(txt, "choice");
+			string conf = Field(txt, "confidence");
+			string noul = Field(txt, "noul");
+			if (act == null) { DiagLog.Write($"[jev] Не удалось разобрать выбор модели: {txt.Substring(0, System.Math.Min(200, txt.Length))}"); return; }
+
+			var call = new CombatCall { LatencyMs = ms, Why = "jev" };
+			call.Act = act switch
+			{
+				"Fight" => CombatAct.Fight,
+				"Flee" => CombatAct.Flee,
+				"WallOff" => CombatAct.WallOff,
+				"Heal" => CombatAct.Heal,
+				_ => CombatAct.Ignore,
+			};
+			float.TryParse(conf, out float c);
+			call.Confidence = c;
+			call.InterruptWork = noul != null && float.TryParse(noul, out float nv) && nv > 0.7f;
+			call.Probs = Probs(txt);
+			// 置信太低就不听它的,退回 baseline。0.6 和 python 侧 fastjudge.CONF_ACT 一个数:
+			// 实测 45 血遇恶魔眼它自己也只有 0.51~0.56,那种判断不值得照着动
+			if (c > 0f && c < 0.6f) { call.Why = $"jev confidence {c:0.00} too low"; _haveLast = false; return; }
+			_last = call; _haveLast = true;
+		}
+
+		// "Fight:0.72,Ignore:0.21" 这样一行,给观测页看
+		static string Probs(string txt)
+		{
+			int i = txt.IndexOf("\"probabilities\"", System.StringComparison.Ordinal);
+			if (i < 0) return "";
+			int a = txt.IndexOf('{', i), b = txt.IndexOf('}', a < 0 ? i : a);
+			if (a < 0 || b < 0) return "";
+			return txt.Substring(a + 1, b - a - 1).Replace("\"", "").Replace(":", ":").Trim();
+		}
+	}
+}

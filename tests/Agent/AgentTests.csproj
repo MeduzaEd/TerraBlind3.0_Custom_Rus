@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Jint" Version="4.17.0" />
+    <Compile Include="../../Agent/Script.cs" Link="Script.cs" />
+    <Compile Include="../../Agent/ScriptLibrary.cs" Link="ScriptLibrary.cs" />
+    <Compile Include="../../Agent/ScriptDecision.cs" Link="ScriptDecision.cs" />
+    <Compile Include="../../Agent/NavigationIntent.cs" Link="NavigationIntent.cs" />
+    <Compile Include="../../Agent/ScriptProgress.cs" Link="ScriptProgress.cs" />
+    <Compile Include="../../Agent/ActionTasks.cs" Link="ActionTasks.cs" />
+    <Compile Include="../../Agent/ControlPolicy.cs" Link="ControlPolicy.cs" />
+    <Compile Include="../../Agent/ControlSession.cs" Link="ControlSession.cs" />
+    <Compile Include="../../Agent/AgentTools.Control.cs" Link="AgentTools.Control.cs" />
+    <Compile Include="ControlTests.cs.txt" />
+    <Compile Include="../../Agent/AgentWatch.cs" Link="AgentWatch.cs" />
+    <Compile Include="../../Agent/NearbyDrops.cs" Link="NearbyDrops.cs" />
+    <Compile Include="../../Agent/NavigationProgress.cs" Link="NavigationProgress.cs" />
+    <Compile Include="../../Agent/CombatLoadout.cs" Link="CombatLoadout.cs" />
+    <Compile Include="../../Agent/TerrainInspection.cs" Link="TerrainInspection.cs" />
+    <Compile Include="../../Agent/AgentRecovery.cs" Link="AgentRecovery.cs" />
+    <Compile Include="../../Agent/SurfaceBiomeSearch.cs" Link="SurfaceBiomeSearch.cs" />
+    <Compile Include="SurfaceBiomeTests.cs.txt" />
+    <Compile Include="ActionTests.cs.txt" />
+    <Compile Include="WatchTests.cs.txt" />
+    <Compile Include="RoutingBenchmark.cs.txt" />
+    <Compile Include="ScriptTests.cs.txt" />
+    <Compile Include="../../Agent/Gather.cs" Link="Gather.cs" />
+    <Compile Include="../../Agent/GameGather.cs" Link="GameGather.cs" />
+    <Compile Include="../../Flow/FightCoordinator.cs" Link="FightCoordinator.cs" />
+    <Compile Include="GatherTests.cs.txt" />
+    <Compile Include="../../Agent/Catalog.cs" Link="Catalog.cs" />
+    <Compile Include="CatalogTests.cs.txt" />
+    <Compile Include="../../Agent/TaskPlan.cs" Link="TaskPlan.cs" />
+    <Compile Include="../../Agent/TaskEvidence.cs" Link="TaskEvidence.cs" />
+    <Compile Include="TaskPlanTests.cs.txt" />
+    <Compile Include="../../Agent/Conversation.cs" Link="Conversation.cs" />
+    <Compile Include="../../Agent/CodexAgent.cs" Link="CodexAgent.cs" />
+    <Compile Include="CodexTests.cs.txt" />
+    <Compile Include="PlanRepairModel.cs.txt" />
+    <Compile Include="../../Agent/NativeAgent.cs" Link="NativeAgent.cs" />
+    <Compile Include="../../Agent/AgentTools.cs" Link="AgentTools.cs" />
+    <Compile Include="../../Infra/AgentNetwork.cs" Link="AgentNetwork.cs" />
+    <Compile Include="../../Flow/PlayerCombat.cs" Link="PlayerCombat.cs" />
+    <Compile Include="../../Flow/PvpTactics.cs" Link="PvpTactics.cs" />
+    <Compile Include="../../Flow/PvpDuel.cs" Link="PvpDuel.cs" />
+    <Compile Include="../../Flow/PvpDirective.cs" Link="PvpDirective.cs" />
+    <Compile Include="../../Flow/PvpSession.cs" Link="PvpSession.cs" />
+    <Compile Include="../../Flow/PvpHistory.cs" Link="PvpHistory.cs" />
+    <Compile Include="../../Flow/PvpTerrain.cs" Link="PvpTerrain.cs" />
+    <Compile Include="../../Flow/PvpInventory.cs" Link="PvpInventory.cs" />
+    <Compile Include="DirectiveTests.cs.txt" />
+    <Compile Include="HistoryTests.cs.txt" />
+    <Compile Include="InventoryTests.cs.txt" />
+    <Compile Include="../../Jev/Port/Contracts.cs" Link="Contracts.cs" />
+    <Compile Include="../../Jev/Port/DecisionFacts.cs" Link="DecisionFacts.cs" />
+    <Compile Include="PvpTests.cs.txt" />
+    <Compile Include="MovementStubs.cs.txt" />
+    <Reference Include="FNA">
+      <HintPath>$(HOME)/Library/Application Support/Steam/steamapps/common/tModLoader/Libraries/FNA/1.0.0/FNA.dll</HintPath>
+    </Reference>
+    <Compile Include="../../Agent/WoodHarvest.cs" Link="WoodHarvest.cs" />
+    <Compile Include="WoodHarvestTests.cs.txt" />
+    <Compile Include="Program.cs.txt" />
+    <Compile Include="RuntimeTests.cs.txt" />
+    <Compile Include="GameStubs.cs.txt" />
+  </ItemGroup>
+</Project>

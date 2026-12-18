@@ -1,0 +1,162 @@
+using System;
+using System.Text.Json.Nodes;
+using Microsoft.Xna.Framework;
+using Terraria;
+
+namespace TerraBlind;
+
+public static class PvpTerrain
+{
+    public static (Vector2 Point, float Frames)? Landing(Player target, float? acceleration)
+    {
+        if (acceleration == null || target.velocity.Y <= 0) return null;
+        Vector2 point = target.Center, velocity = target.velocity;
+        for (int frame = 1; frame <= 30; frame++)
+        {
+            Vector2 previous = point;
+            velocity.Y += acceleration.Value;
+            point += velocity;
+            int steps = Math.Max(1, (int)Math.Ceiling(Vector2.Distance(previous, point) / 4));
+            for (int step = 1; step <= steps; step++)
+            {
+                Vector2 sample = Vector2.Lerp(previous, point, step / (float)steps);
+                int x = (int)(sample.X / 16), y = (int)((sample.Y + target.height / 2f) / 16);
+                if (Support(x, y) && previous.Y + target.height / 2f <= y * 16)
+                {
+                    var landing = new Vector2(sample.X, y * 16 - target.height / 2f);
+                    if (!Collision.SolidCollision(landing - new Vector2(target.width / 2f, target.height / 2f), target.width, target.height))
+                        return (landing, frame);
+                }
+                if (Collision.SolidCollision(sample - new Vector2(target.width / 2f, target.height / 2f), target.width, target.height)) return null;
+            }
+        }
+        return null;
+    }
+
+    public static Vector2? PlatformExit(Player target)
+    {
+        if (Math.Abs(target.velocity.X) < .5f) return null;
+        int x = (int)(target.Center.X / 16), y = (int)(target.Bottom.Y / 16), direction = Math.Sign(target.velocity.X);
+        if (!Support(x, y) && !Support(x, ++y)) return null;
+        for (int step = 1; step <= 12; step++)
+            if (!Support(x + step * direction, y))
+                return new Vector2((x + (step - 1) * direction) * 16 + 8, y * 16 - target.height / 2f);
+        return null;
+    }
+
+    static bool InWorld(int x, int y) => x >= 0 && y >= 0 && x < Main.maxTilesX && y < Main.maxTilesY;
+    static bool Support(int x, int y)
+    {
+        if (!InWorld(x, y)) return false;
+        var tile = Main.tile[x, y];
+        return tile.HasTile && !tile.IsActuated && (Main.tileSolid[tile.TileType] || Main.tileSolidTop[tile.TileType]);
+    }
+
+    public static JsonObject Trace(Vector2 from, Vector2 to)
+    {
+        if (Collision.CanHitLine(from, 4, 4, to, 4, 4))
+            return new JsonObject { ["clear"] = true, ["collision_model"] = "engine_line_probe" };
+        var result = new JsonObject { ["clear"] = false, ["collision_model"] = "engine_line_probe" };
+        if (Collision.TupleHitLine((int)((from.X + 2) / 16), (int)((from.Y + 2) / 16),
+            (int)((to.X + 2) / 16), (int)((to.Y + 2) / 16), 0, 0, new(), out var hit)
+            && InWorld(hit.Item1, hit.Item2))
+        {
+            var tile = Main.tile[hit.Item1, hit.Item2];
+            if (tile.HasTile && !tile.IsActuated && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType])
+            {
+                result["blocker"] = new JsonObject { ["x"] = hit.Item1, ["y"] = hit.Item2,
+                    ["type"] = (int)tile.TileType, ["slope"] = (int)tile.Slope, ["half_block"] = tile.IsHalfBlock,
+                    ["location_precision"] = "engine_tuple_hit_line" };
+                return result;
+            }
+        }
+        result["blocker_unknown"] = "engine_tile_probe_did_not_identify_a_solid_blocker";
+        return result;
+    }
+
+    public static bool ValidStance(Player self, float x, float y)
+    {
+        if (!float.IsFinite(x) || !float.IsFinite(y) || Vector2.Distance(self.Center, new Vector2(x, y)) > 512) return false;
+        int cellX = (int)(x / 16), supportY = (int)((y + self.height / 2f) / 16);
+        return Support(cellX, supportY) && !Collision.SolidCollision(
+            new Vector2(x - self.width / 2f, y - self.height / 2f), self.width, self.height);
+    }
+
+    public static JsonObject Observe(Player self, Player target, bool detailed = false)
+        => Observe(self, target.Center, detailed);
+
+    internal static JsonObject ProbeStance(Player self, Vector2 target, int x, int y)
+    {
+        Vector2 center = new(x * 16 + 8, y * 16 - self.height / 2f);
+        if (!InWorld(x, y) || Vector2.Distance(self.Center, center) > 960)
+            return new JsonObject { ["support_x"] = x, ["support_y"] = y, ["error"] = "stance_out_of_observation_range" };
+        var topLeft = center - new Vector2(self.width / 2f, self.height / 2f);
+        bool fits = topLeft.X >= 0 && topLeft.Y >= 0 && topLeft.X + self.width <= Main.maxTilesX * 16
+            && topLeft.Y + self.height <= Main.maxTilesY * 16 && !Collision.SolidCollision(topLeft, self.width, self.height);
+        var tile = Main.tile[x, y];
+        return new JsonObject { ["x"] = center.X, ["y"] = center.Y, ["support_x"] = x, ["support_y"] = y,
+            ["supported"] = Support(x, y), ["body_fits"] = fits,
+            ["support_slope"] = (int)tile.Slope, ["support_half_block"] = tile.IsHalfBlock,
+            ["shot_line"] = fits ? Trace(center, target) : null, ["reachability"] = "unknown_not_a_computed_path" };
+    }
+
+    internal static JsonObject Observe(Player self, Vector2 targetCenter, bool detailed = false)
+    {
+        var probes = new JsonArray();
+        foreach (int dx in new[] { -12, -6, 0, 6, 12 })
+        foreach (int dy in new[] { -8, -4, 0, 4, 8 })
+        {
+            Vector2 start = self.Center + new Vector2(dx * 16, dy * 16);
+            int x = (int)(start.X / 16), firstY = (int)((start.Y + self.height / 2f) / 16);
+            for (int y = firstY; y <= firstY + 8; y++)
+            {
+                if (!Support(x, y)) continue;
+                Vector2 center = new(start.X, y * 16 - self.height / 2f);
+                Vector2 topLeft = center - new Vector2(self.width / 2f, self.height / 2f);
+                if (!Collision.SolidCollision(topLeft, self.width, self.height))
+                    probes.Add(new JsonObject { ["x"] = center.X, ["y"] = center.Y, ["support_x"] = x, ["support_y"] = y,
+                        ["body_fits"] = true, ["shot_line"] = Trace(center, targetCenter),
+                        ["reachability"] = "unknown_not_a_computed_path" });
+                break;
+            }
+        }
+        var result = new JsonObject { ["captured_tick"] = Main.GameUpdateCount,
+            ["direct_line"] = Trace(self.Center, targetCenter), ["stance_probes"] = probes,
+            ["warning"] = "A clear line is not a valid curved projectile trajectory or proof of reachability." };
+        if (detailed)
+            result["tile_windows"] = new JsonArray(Window(self.Center, 32, 20), Window(targetCenter, 16, 12));
+        return result;
+    }
+
+    static JsonObject Window(Vector2 center, int radiusX, int radiusY)
+    {
+        int originX = (int)(center.X / 16) - radiusX, originY = (int)(center.Y / 16) - radiusY;
+        var rows = new JsonArray();
+        for (int dy = 0; dy <= radiusY * 2; dy++)
+        {
+            var row = new JsonArray();
+            string last = null;
+            JsonArray run = null;
+            for (int dx = 0; dx <= radiusX * 2; dx++)
+            {
+                int x = originX + dx, y = originY + dy;
+                int flags = 16, type = 0, shape = 0, liquidType = 0, liquid = 0;
+                if (InWorld(x, y))
+                {
+                    var tile = Main.tile[x, y]; type = tile.TileType;
+                    flags = (tile.HasTile ? 1 : 0) | (Main.tileSolid[type] ? 2 : 0)
+                        | (Main.tileSolidTop[type] ? 4 : 0) | (tile.IsActuated ? 8 : 0);
+                    shape = tile.IsHalfBlock ? 1 : tile.Slope == 0 ? 0 : (int)tile.Slope + 1;
+                    liquidType = tile.LiquidType; liquid = tile.LiquidAmount;
+                }
+                string signature = $"{flags},{type},{shape},{liquidType},{liquid}";
+                if (signature == last) run[0] = run[0].GetValue<int>() + 1;
+                else { run = new JsonArray(1, flags, type, shape, liquidType, liquid); row.Add(run); last = signature; }
+            }
+            rows.Add(row);
+        }
+        return new JsonObject { ["origin_x"] = originX, ["origin_y"] = originY,
+            ["width"] = radiusX * 2 + 1, ["height"] = radiusY * 2 + 1, ["rows"] = rows,
+            ["encoding"] = "runs:[length,flags,type,shape,liquid_type,liquid_amount]; flags:1=tile,2=solid,4=platform,8=actuated,16=unknown; shape:0=full,1=half,2..5=slope" };
+    }
+}

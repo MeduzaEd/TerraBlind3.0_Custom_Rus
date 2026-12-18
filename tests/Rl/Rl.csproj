@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(TmlTargetsPath)" />
+  <PropertyGroup>
+    <AssemblyName>Rl</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Engine.cs.txt" />
+  </ItemGroup>
+</Project>
